@@ -1,0 +1,170 @@
+{
+  "source": "url:https://github.githubassets.com/assets/6488-de87864e6818.js",
+  "name": "6488-de87864e6818.js",
+  "fetched_url": "https://github.githubassets.com/assets/6488-de87864e6818.js",
+  "fetch_status": 200,
+  "size_bytes": 13451,
+  "sha256": "0e5db6ae3778bc243a2fd6d92554b6541d10f9ca46cb74555c3f2390e7c28494",
+  "analyzed_at": "2026-01-03T14:53:31.908421183+05:30",
+  "minified_likely": true,
+  "entropy_hint": "High entropy (possible minified/packed/obfuscated)",
+  "checks_run": [
+    "1) Beautify / de-minify hints + minification \u0026 entropy detection",
+    "2) Source map detection + probe + download + parse + analyze original sources",
+    "3) Asset Graph: discover/follow chunk JS files (depth+max assets limit)",
+    "4) Framework fingerprint + framework-specific checks (Next/Angular/Vue/React)",
+    "5) Endpoint extraction + bucketing (auth/admin/upload/payment/graphql/ws/etc.)",
+    "6) Parameter extraction + param risk scoring hints (IDOR/SSRF/XSS/OpenRedirect/etc.)",
+    "7) Secrets/tokens detection (AWS/GCP/Stripe/JWT/Private keys/Generic)",
+    "8) Hardcoded auth headers (Authorization/x-api-key/x-internal-api-key/etc.)",
+    "9) Cloud references (S3/Firebase/Supabase/API Gateway/Amplify/etc.)",
+    "10) Dangerous sinks (eval/new Function/innerHTML/document.write/postMessage misuse)",
+    "11) Client-side security anti-patterns (localStorage tokens, weak cookie hints, etc.)",
+    "12) Security headers check for URL origin (CSP/HSTS/XFO/XCTO/Referrer-Policy)",
+    "13) Evidence with line:col mapping",
+    "14) Caching (sha-based memory + disk cache) to avoid repeat analysis",
+    "15) Executive summary friendliness (scores, top findings, report-ready text fields)"
+  ],
+  "summary": {
+    "score": 16,
+    "critical": 0,
+    "high": 1,
+    "medium": 0,
+    "low": 0,
+    "info": 0,
+    "total": 1
+  },
+  "findings": [
+    {
+      "severity": "HIGH",
+      "category": "Source Maps",
+      "title": "Source map accessible (may expose original source code)",
+      "evidence": "https://github.githubassets.com/assets/6488-cf47b8fa3801.js.map",
+      "confidence": "HIGH",
+      "impact": "Sourcemaps can reveal original code, endpoints, comments, keys, and internal logic.",
+      "how_to_verify": "Download the map file and inspect 'sourcesContent' and referenced sources.",
+      "remediation": "Disable public sourcemaps in production or restrict access; audit build pipelines."
+    }
+  ],
+  "extracted_data": {
+    "hosts": [
+      "6488-cf47b8fa3801.js.map",
+      "a.exec",
+      "c.exec",
+      "c.get",
+      "c.has",
+      "c.set",
+      "console.warn",
+      "d.observe",
+      "document.body.matches",
+      "e.apply",
+      "e.length",
+      "e.promise",
+      "e.prototype",
+      "e.push",
+      "e.reject",
+      "e.resolve",
+      "e.split",
+      "e.target.closest",
+      "e.type",
+      "i.exec",
+      "i.test",
+      "l.exec",
+      "l.get",
+      "l.has",
+      "l.set",
+      "m.exec",
+      "m.get",
+      "m.set",
+      "n.call",
+      "n.close",
+      "n.matches",
+      "n.popover",
+      "navigator.clipboard",
+      "navigator.clipboard.read",
+      "navigator.clipboard.write",
+      "o.call",
+      "o.command",
+      "o.text",
+      "r.command",
+      "s.delete",
+      "s.exec",
+      "s.get",
+      "s.set",
+      "t.host",
+      "t.matches",
+      "t.oncommand",
+      "t.timeout",
+      "t.type",
+      "t.types",
+      "t.types.includes",
+      "this.disabled",
+      "this.form",
+      "this.target",
+      "u.exec"
+    ],
+    "endpoint_buckets": {
+      "admin": null,
+      "api": null,
+      "auth": null,
+      "files": null,
+      "graphql": null,
+      "other": null,
+      "payments": null,
+      "upload": null
+    },
+    "query_parameters": [
+      "code",
+      "file",
+      "q",
+      "return"
+    ],
+    "param_risk_hints": {
+      "IDOR": null,
+      "OAuth Misuse": [
+        "code",
+        "return"
+      ],
+      "Open Redirect": [
+        "return"
+      ],
+      "Path Traversal/LFI": [
+        "file"
+      ],
+      "SSRF": null,
+      "SSTI": null,
+      "XSS/Injection": [
+        "q"
+      ]
+    },
+    "library_fingerprints": [
+      "sourcemap hint"
+    ],
+    "sourcemap": {
+      "referenced": [
+        "6488-cf47b8fa3801.js.map"
+      ],
+      "downloaded": [
+        "https://github.githubassets.com/assets/6488-cf47b8fa3801.js.map"
+      ],
+      "sources": [
+        "node_modules/stacktrace-parser/dist/stack-trace-parser.esm.js",
+        "node_modules/@github/browser-support/lib/clipboarditem.js",
+        "node_modules/@github/browser-support/lib/element-checkvisibility.js",
+        "node_modules/@github/browser-support/lib/navigator-clipboard.js",
+        "node_modules/@github/browser-support/lib/promise-withResolvers.js",
+        "node_modules/@github/browser-support/lib/requestidlecallback.js",
+        "node_modules/invokers-polyfill/invoker.js",
+        "node_modules/@github/browser-support/lib/index.js"
+      ]
+    },
+    "asset_graph": {
+      "depth": 0,
+      "max_assets": 0
+    },
+    "cognito": {},
+    "notes": [
+      "Analyzed sourcemap embedded sources (up to 30)."
+    ]
+  }
+}

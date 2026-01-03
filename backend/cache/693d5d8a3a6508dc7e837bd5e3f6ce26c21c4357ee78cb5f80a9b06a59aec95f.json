@@ -1,0 +1,83 @@
+{
+  "source": "url:https://www.mobily.com.sa/search/static/js/.5c02ac0f.chunk.js",
+  "name": ".5c02ac0f.chunk.js",
+  "fetched_url": "https://www.mobily.com.sa/search/static/js/.5c02ac0f.chunk.js",
+  "fetch_status": 404,
+  "size_bytes": 1327,
+  "sha256": "693d5d8a3a6508dc7e837bd5e3f6ce26c21c4357ee78cb5f80a9b06a59aec95f",
+  "analyzed_at": "2026-01-03T17:21:36.942458278+05:30",
+  "minified_likely": false,
+  "checks_run": [
+    "1) Beautify / de-minify hints + minification \u0026 entropy detection",
+    "2) Source map detection + probe + download + parse + analyze original sources",
+    "3) Asset Graph: discover/follow chunk JS files (depth+max assets limit)",
+    "4) Framework fingerprint + framework-specific checks (Next/Angular/Vue/React)",
+    "5) Endpoint extraction + bucketing (auth/admin/upload/payment/graphql/ws/etc.)",
+    "6) Parameter extraction + param risk scoring hints (IDOR/SSRF/XSS/OpenRedirect/etc.)",
+    "7) Secrets/tokens detection (AWS/GCP/Stripe/JWT/Private keys/Generic)",
+    "8) Hardcoded auth headers (Authorization/x-api-key/x-internal-api-key/etc.)",
+    "9) Cloud references (S3/Firebase/Supabase/API Gateway/Amplify/etc.)",
+    "10) Dangerous sinks (eval/new Function/innerHTML/document.write/postMessage misuse)",
+    "11) Client-side security anti-patterns (localStorage tokens, weak cookie hints, etc.)",
+    "12) Security headers check for URL origin (CSP/HSTS/XFO/XCTO/Referrer-Policy)",
+    "13) Evidence with line:col mapping",
+    "14) Caching (sha-based memory + disk cache) to avoid repeat analysis",
+    "15) Executive summary friendliness (scores, top findings, report-ready text fields)"
+  ],
+  "summary": {
+    "score": 0,
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 0,
+    "info": 0,
+    "total": 0
+  },
+  "findings": null,
+  "extracted_data": {
+    "urls": [
+      "https://www.mobily.com.sa/MobilyTheme4Resources/img/mobily/logo-icon.png"
+    ],
+    "hosts": [
+      "com.mobily.mobilyapp",
+      "logo-icon.png",
+      "mobily-maintenance-image.png",
+      "www.mobily.com.sa"
+    ],
+    "endpoint_buckets": {
+      "admin": null,
+      "api": null,
+      "auth": null,
+      "files": null,
+      "graphql": null,
+      "other": null,
+      "payments": null,
+      "upload": null
+    },
+    "query_parameters": [
+      "id",
+      "url"
+    ],
+    "param_risk_hints": {
+      "IDOR": [
+        "id"
+      ],
+      "OAuth Misuse": null,
+      "Open Redirect": [
+        "url"
+      ],
+      "Path Traversal/LFI": null,
+      "SSRF": [
+        "url"
+      ],
+      "SSTI": null,
+      "XSS/Injection": null
+    },
+    "sourcemap": {},
+    "asset_graph": {
+      "depth": 0,
+      "max_assets": 0
+    },
+    "cognito": {}
+  }
+}

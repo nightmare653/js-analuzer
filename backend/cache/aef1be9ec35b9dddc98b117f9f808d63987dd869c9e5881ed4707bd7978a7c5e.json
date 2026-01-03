@@ -1,0 +1,116 @@
+{
+  "source": "url:http://blog.cameyo.com/plugins/skycons/skycons.js",
+  "name": "skycons.js",
+  "fetched_url": "http://blog.cameyo.com/plugins/skycons/skycons.js",
+  "fetch_status": 200,
+  "size_bytes": 19003,
+  "sha256": "aef1be9ec35b9dddc98b117f9f808d63987dd869c9e5881ed4707bd7978a7c5e",
+  "analyzed_at": "2026-01-03T15:09:27.117961607+05:30",
+  "minified_likely": false,
+  "entropy_hint": "Moderate entropy",
+  "checks_run": [
+    "1) Beautify / de-minify hints + minification \u0026 entropy detection",
+    "2) Source map detection + probe + download + parse + analyze original sources",
+    "3) Asset Graph: discover/follow chunk JS files (depth+max assets limit)",
+    "4) Framework fingerprint + framework-specific checks (Next/Angular/Vue/React)",
+    "5) Endpoint extraction + bucketing (auth/admin/upload/payment/graphql/ws/etc.)",
+    "6) Parameter extraction + param risk scoring hints (IDOR/SSRF/XSS/OpenRedirect/etc.)",
+    "7) Secrets/tokens detection (AWS/GCP/Stripe/JWT/Private keys/Generic)",
+    "8) Hardcoded auth headers (Authorization/x-api-key/x-internal-api-key/etc.)",
+    "9) Cloud references (S3/Firebase/Supabase/API Gateway/Amplify/etc.)",
+    "10) Dangerous sinks (eval/new Function/innerHTML/document.write/postMessage misuse)",
+    "11) Client-side security anti-patterns (localStorage tokens, weak cookie hints, etc.)",
+    "12) Security headers check for URL origin (CSP/HSTS/XFO/XCTO/Referrer-Policy)",
+    "13) Evidence with line:col mapping",
+    "14) Caching (sha-based memory + disk cache) to avoid repeat analysis",
+    "15) Executive summary friendliness (scores, top findings, report-ready text fields)"
+  ],
+  "summary": {
+    "score": 0,
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 0,
+    "info": 0,
+    "total": 0
+  },
+  "findings": null,
+  "extracted_data": {
+    "hosts": [
+      "canvas.height",
+      "canvas.width",
+      "ctx.arc",
+      "ctx.canvas.height",
+      "ctx.canvas.width",
+      "ctx.fill",
+      "ctx.stroke",
+      "handle.value",
+      "obj.context",
+      "obj.context.canvas",
+      "obj.drawing",
+      "opts.color",
+      "path.length",
+      "polyline.length",
+      "polyline.push",
+      "self.draw",
+      "self.list",
+      "self.list.length",
+      "small.push",
+      "spline.length",
+      "this.add",
+      "this.color",
+      "this.draw",
+      "this.interval",
+      "this.list",
+      "this.list.length",
+      "this.list.push",
+      "this.list.splice",
+      "this.pause"
+    ],
+    "endpoint_buckets": {
+      "admin": null,
+      "api": null,
+      "auth": null,
+      "files": null,
+      "graphql": null,
+      "other": null,
+      "payments": null,
+      "upload": null
+    },
+    "query_parameters": [
+      "code",
+      "destination",
+      "path",
+      "return"
+    ],
+    "param_risk_hints": {
+      "IDOR": null,
+      "OAuth Misuse": [
+        "code",
+        "return"
+      ],
+      "Open Redirect": [
+        "destination",
+        "return"
+      ],
+      "Path Traversal/LFI": [
+        "path"
+      ],
+      "SSRF": [
+        "destination"
+      ],
+      "SSTI": null,
+      "XSS/Injection": null
+    },
+    "sourcemap": {
+      "probed": [
+        "http://blog.cameyo.com/plugins/skycons/skycons.js.map"
+      ]
+    },
+    "asset_graph": {
+      "depth": 0,
+      "max_assets": 0
+    },
+    "cognito": {}
+  }
+}

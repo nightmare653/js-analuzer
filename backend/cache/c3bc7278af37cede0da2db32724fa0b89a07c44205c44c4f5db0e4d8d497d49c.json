@@ -1,0 +1,105 @@
+{
+  "source": "sourcemap:https://www.mobily.com.sa/search/static/js/main.64cd3652.js.map",
+  "name": "sourcemap_source",
+  "size_bytes": 14439,
+  "sha256": "c3bc7278af37cede0da2db32724fa0b89a07c44205c44c4f5db0e4d8d497d49c",
+  "analyzed_at": "2026-01-03T17:21:36.690038178+05:30",
+  "minified_likely": false,
+  "entropy_hint": "High entropy (possible minified/packed/obfuscated)",
+  "checks_run": [
+    "1) Beautify / de-minify hints + minification \u0026 entropy detection",
+    "2) Source map detection + probe + download + parse + analyze original sources",
+    "3) Asset Graph: discover/follow chunk JS files (depth+max assets limit)",
+    "4) Framework fingerprint + framework-specific checks (Next/Angular/Vue/React)",
+    "5) Endpoint extraction + bucketing (auth/admin/upload/payment/graphql/ws/etc.)",
+    "6) Parameter extraction + param risk scoring hints (IDOR/SSRF/XSS/OpenRedirect/etc.)",
+    "7) Secrets/tokens detection (AWS/GCP/Stripe/JWT/Private keys/Generic)",
+    "8) Hardcoded auth headers (Authorization/x-api-key/x-internal-api-key/etc.)",
+    "9) Cloud references (S3/Firebase/Supabase/API Gateway/Amplify/etc.)",
+    "10) Dangerous sinks (eval/new Function/innerHTML/document.write/postMessage misuse)",
+    "11) Client-side security anti-patterns (localStorage tokens, weak cookie hints, etc.)",
+    "12) Security headers check for URL origin (CSP/HSTS/XFO/XCTO/Referrer-Policy)",
+    "13) Evidence with line:col mapping",
+    "14) Caching (sha-based memory + disk cache) to avoid repeat analysis",
+    "15) Executive summary friendliness (scores, top findings, report-ready text fields)"
+  ],
+  "summary": {
+    "score": 0,
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 0,
+    "info": 0,
+    "total": 0
+  },
+  "findings": null,
+  "extracted_data": {
+    "urls": [
+      "https://github.com/lodash/lodash/blob/4.17.15/dist/lodash.js#L6735-L6744",
+      "https://github.com/tc39/proposal-shadowrealm/pull/384#issuecomment-1364264229"
+    ],
+    "hosts": [
+      "arguments.callee",
+      "arguments.length",
+      "bind.call",
+      "desc.get",
+      "fn.prototype",
+      "gen.prototype",
+      "github.com",
+      "intrinsic.alias",
+      "intrinsic.name",
+      "intrinsic.value",
+      "lodash.js",
+      "module.exports",
+      "name.length",
+      "null.error",
+      "parts.length",
+      "prototype.apply",
+      "prototype.call",
+      "prototype.concat",
+      "prototype.exec",
+      "prototype.replace",
+      "prototype.slice",
+      "prototype.splice",
+      "result.length"
+    ],
+    "endpoint_buckets": {
+      "admin": null,
+      "api": null,
+      "auth": null,
+      "files": null,
+      "graphql": null,
+      "other": null,
+      "payments": null,
+      "upload": null
+    },
+    "query_parameters": [
+      "file",
+      "next",
+      "return"
+    ],
+    "param_risk_hints": {
+      "IDOR": null,
+      "OAuth Misuse": [
+        "next",
+        "return"
+      ],
+      "Open Redirect": [
+        "next",
+        "return"
+      ],
+      "Path Traversal/LFI": [
+        "file"
+      ],
+      "SSRF": null,
+      "SSTI": null,
+      "XSS/Injection": null
+    },
+    "sourcemap": {},
+    "asset_graph": {
+      "depth": 0,
+      "max_assets": 0
+    },
+    "cognito": {}
+  }
+}

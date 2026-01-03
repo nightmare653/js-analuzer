@@ -1,0 +1,170 @@
+{
+  "source": "url:http://blog.cameyo.com/plugins/flot/jquery.flot.pie.min.js",
+  "name": "jquery.flot.pie.min.js",
+  "fetched_url": "http://blog.cameyo.com/plugins/flot/jquery.flot.pie.min.js",
+  "fetch_status": 200,
+  "size_bytes": 12183,
+  "sha256": "3e17d5f4963743a1cc9b5d127081a8d3c6b50713a0bf1076f79e2de5ba1b83dd",
+  "analyzed_at": "2026-01-03T15:09:16.936796365+05:30",
+  "minified_likely": true,
+  "entropy_hint": "High entropy (possible minified/packed/obfuscated)",
+  "checks_run": [
+    "1) Beautify / de-minify hints + minification \u0026 entropy detection",
+    "2) Source map detection + probe + download + parse + analyze original sources",
+    "3) Asset Graph: discover/follow chunk JS files (depth+max assets limit)",
+    "4) Framework fingerprint + framework-specific checks (Next/Angular/Vue/React)",
+    "5) Endpoint extraction + bucketing (auth/admin/upload/payment/graphql/ws/etc.)",
+    "6) Parameter extraction + param risk scoring hints (IDOR/SSRF/XSS/OpenRedirect/etc.)",
+    "7) Secrets/tokens detection (AWS/GCP/Stripe/JWT/Private keys/Generic)",
+    "8) Hardcoded auth headers (Authorization/x-api-key/x-internal-api-key/etc.)",
+    "9) Cloud references (S3/Firebase/Supabase/API Gateway/Amplify/etc.)",
+    "10) Dangerous sinks (eval/new Function/innerHTML/document.write/postMessage misuse)",
+    "11) Client-side security anti-patterns (localStorage tokens, weak cookie hints, etc.)",
+    "12) Security headers check for URL origin (CSP/HSTS/XFO/XCTO/Referrer-Policy)",
+    "13) Evidence with line:col mapping",
+    "14) Caching (sha-based memory + disk cache) to avoid repeat analysis",
+    "15) Executive summary friendliness (scores, top findings, report-ready text fields)"
+  ],
+  "summary": {
+    "score": 0,
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 0,
+    "info": 0,
+    "total": 0
+  },
+  "findings": null,
+  "extracted_data": {
+    "hosts": [
+      "-offset.left",
+      "-offset.top",
+      "ctx.arc",
+      "ctx.fill",
+      "ctx.restore",
+      "ctx.save",
+      "ctx.scale",
+      "ctx.stroke",
+      "ctx.translate",
+      "data.length",
+      "h.auto",
+      "h.series",
+      "highlights.length",
+      "highlights.push",
+      "highlights.splice",
+      "item.series",
+      "label.css",
+      "label.height",
+      "label.width",
+      "layer.arc",
+      "layer.fill",
+      "layer.restore",
+      "layer.save",
+      "layer.stroke",
+      "newdata.push",
+      "octx.arc",
+      "octx.fill",
+      "octx.restore",
+      "octx.save",
+      "octx.scale",
+      "octx.translate",
+      "options.grid",
+      "options.grid.clickable",
+      "options.grid.hoverable",
+      "options.grid.show",
+      "options.legend",
+      "options.legend.position.match",
+      "options.legend.show",
+      "options.series.pie",
+      "options.series.pie.combine.color",
+      "options.series.pie.combine.label",
+      "options.series.pie.combine.threshold",
+      "options.series.pie.highlight.opacity",
+      "options.series.pie.label.background.color",
+      "options.series.pie.label.background.opacity",
+      "options.series.pie.label.formatter",
+      "options.series.pie.label.radius",
+      "options.series.pie.label.show",
+      "options.series.pie.label.threshold",
+      "options.series.pie.offset.left",
+      "options.series.pie.offset.top",
+      "options.series.pie.radius",
+      "options.series.pie.shadow.alpha",
+      "options.series.pie.shadow.left",
+      "options.series.pie.shadow.top",
+      "options.series.pie.show",
+      "options.series.pie.stroke.color",
+      "options.series.pie.stroke.width",
+      "options.series.pie.tilt",
+      "plot.hooks",
+      "plot.hooks.draw.push",
+      "plot.offset",
+      "plot.plugins.push",
+      "poly.length",
+      "s.angle",
+      "s.data",
+      "s.percent",
+      "s.pie.show",
+      "series.angle",
+      "slice.angle",
+      "slice.color",
+      "slice.data",
+      "slice.label",
+      "slice.percent",
+      "slices.length",
+      "target.append",
+      "target.children",
+      "target.prepend",
+      "target.trigger",
+      "value.length",
+      "x-label.width",
+      "y-label.height"
+    ],
+    "endpoint_buckets": {
+      "admin": null,
+      "api": null,
+      "auth": null,
+      "files": null,
+      "graphql": null,
+      "other": null,
+      "payments": null,
+      "upload": null
+    },
+    "query_parameters": [
+      "destination",
+      "id",
+      "return"
+    ],
+    "param_risk_hints": {
+      "IDOR": [
+        "id"
+      ],
+      "OAuth Misuse": [
+        "return"
+      ],
+      "Open Redirect": [
+        "destination",
+        "return"
+      ],
+      "Path Traversal/LFI": null,
+      "SSRF": [
+        "destination"
+      ],
+      "SSTI": null,
+      "XSS/Injection": null
+    },
+    "library_fingerprints": [
+      "jQuery"
+    ],
+    "sourcemap": {
+      "probed": [
+        "http://blog.cameyo.com/plugins/flot/jquery.flot.pie.min.js.map"
+      ]
+    },
+    "asset_graph": {
+      "depth": 0,
+      "max_assets": 0
+    },
+    "cognito": {}
+  }
+}
