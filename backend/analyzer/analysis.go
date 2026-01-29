@@ -1,6 +1,18 @@
+// Package analyzer provides JavaScript static analysis capabilities for security reconnaissance.
+// It performs pattern matching for secrets, cloud service exposure, vulnerable code patterns,
+// and generates security findings reports.
+//
+// Core functionality includes:
+// - Secret and credential detection (AWS, GCP, Stripe, private keys, etc.)
+// - AWS Cognito pool identification and configuration discovery
+// - Source map probing and reverse-mapping to original source code
+// - Asset graph resolution (following JavaScript imports and dynamic chunks)
+// - Rate limiting and per-host concurrency controls for safe scanning
+// - Cache management for improved performance on repeated analyses
 package analyzer
 
 import (
+	"context"
 	"errors"
 	"net/url"
 	"sort"
@@ -71,7 +83,7 @@ func DefaultConfig() Config {
 
 var globalCache = NewCache("./cache")
 
-func AnalyzeFromURLs(urls []string, cfg Config) ([]FileReport, []error) {
+func AnalyzeFromURLs(ctx context.Context, urls []string, cfg Config) ([]FileReport, []error) {
 	type job struct{ u string }
 	jobs := make(chan job)
 	results := make(chan FileReport)
@@ -80,14 +92,30 @@ func AnalyzeFromURLs(urls []string, cfg Config) ([]FileReport, []error) {
 	var wg sync.WaitGroup
 	worker := func() {
 		defer wg.Done()
-		for j := range jobs {
-			reps, e := analyzeURLWithGraph(j.u, cfg)
-			if e != nil {
-				errs <- e
-				continue
-			}
-			for _, r := range reps {
-				results <- r
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case j, ok := <-jobs:
+				if !ok {
+					return
+				}
+				reps, e := analyzeURLWithGraph(j.u, cfg)
+				if e != nil {
+					select {
+					case errs <- e:
+					case <-ctx.Done():
+						return
+					}
+					continue
+				}
+				for _, r := range reps {
+					select {
+					case results <- r:
+					case <-ctx.Done():
+						return
+					}
+				}
 			}
 		}
 	}

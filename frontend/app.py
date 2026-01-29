@@ -1,5 +1,7 @@
 import streamlit as st
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util import Retry
 import json
 import os
 from collections import Counter
@@ -7,6 +9,13 @@ from collections import Counter
 st.set_page_config(page_title="JS Analyzer", layout="wide")
 
 DEFAULT_BACKEND = os.environ.get("BACKEND_URL", "http://localhost:8080")
+
+# HTTP session with retries for transient errors
+session = requests.Session()
+retries = Retry(total=3, backoff_factor=0.5, status_forcelist=[429, 500, 502, 503, 504])
+adapter = HTTPAdapter(max_retries=retries)
+session.mount("http://", adapter)
+session.mount("https://", adapter)
 
 st.title("🕵️ JS Analyzer — JS File Analysis (Go backend + Streamlit GUI)")
 st.caption("Upload JS or scan 1..N JS URLs. Includes sourcemaps, chunk following, endpoint bucketing, secrets, Cognito, headers, and report-ready output.")
@@ -18,15 +27,18 @@ with st.sidebar:
     with colA:
         if st.button("Ping /health"):
             try:
-                r = requests.get(f"{backend_url}/health", timeout=5)
+                r = session.get(f"{backend_url}/health", timeout=5)
                 st.success(r.text)
             except Exception as e:
                 st.error(str(e))
     with colB:
         if st.button("Show Checks"):
             try:
-                r = requests.get(f"{backend_url}/checks", timeout=10)
-                st.write(r.json())
+                r = session.get(f"{backend_url}/checks", timeout=10)
+                try:
+                    st.write(r.json())
+                except ValueError:
+                    st.write(r.text)
             except Exception as e:
                 st.error(str(e))
 
@@ -50,7 +62,11 @@ def severity_badge(sev: str) -> str:
 def executive_summary(results):
     all_findings = []
     for r in results:
-        all_findings.extend(r.get("findings", []))
+        if not isinstance(r, dict):
+            continue
+        findings = r.get("findings") or []
+        if isinstance(findings, list):
+            all_findings.extend(findings)
 
     sev_counts = Counter([f.get("severity", "INFO") for f in all_findings])
     top = sorted(all_findings, key=lambda x: ["INFO","LOW","MEDIUM","HIGH","CRITICAL"].index(x.get("severity","INFO")), reverse=True)[:15]
@@ -81,7 +97,9 @@ def executive_summary(results):
 
 def render_results(resp):
     checks = resp.get("checks", [])
-    results = resp.get("results", [])
+    results = resp.get("results", []) or []
+    # filter out any None or non-dict items to avoid rendering errors
+    results = [r for r in results if isinstance(r, dict)]
     errors = resp.get("errors", [])
 
     if errors:
@@ -174,11 +192,19 @@ with tab1:
         else:
             files = []
             for up in uploads:
-                files.append(("files", (up.name, up.getvalue(), "application/javascript")))
+                # guard memory: warn on large uploads
+                data = up.getvalue()
+                if len(data) > 10 * 1024 * 1024:
+                    st.warning(f"Skipping {up.name}: file too large (>10MB)")
+                    continue
+                files.append(("files", (up.name, data, "application/javascript")))
             try:
-                r = requests.post(f"{backend_url}/analyze/upload", files=files, timeout=300)
+                r = session.post(f"{backend_url}/analyze/upload", files=files, timeout=300)
                 r.raise_for_status()
-                render_results(r.json())
+                try:
+                    render_results(r.json())
+                except ValueError:
+                    st.error("Backend returned non-JSON response")
             except Exception as e:
                 st.error(str(e))
 
@@ -198,17 +224,24 @@ with tab2:
             for idx, u in enumerate(urls, start=1):
                 prog.progress(int((idx - 1) / len(urls) * 100))
                 try:
-                    resp = requests.post(
-                        f"{backend_url}/analyze/one_url",
-                        json={"url": u, "max_depth": max_depth, "max_assets": max_assets},
-                        timeout=300,
-                    )
-                    resp.raise_for_status()
-                    j = resp.json()
-                    if not checks:
-                        checks = j.get("checks", [])
-                    all_results.extend(j.get("results", []))
-                    all_errors.extend(j.get("errors", []))
+                        resp = session.post(
+                            f"{backend_url}/analyze/one_url",
+                            json={"url": u, "max_depth": max_depth, "max_assets": max_assets},
+                            timeout=300,
+                        )
+                        resp.raise_for_status()
+                        try:
+                            j = resp.json()
+                        except ValueError:
+                            all_errors.append(f"{u}: backend returned non-JSON response")
+                            continue
+                        if not checks:
+                            checks = j.get("checks", []) or []
+                        res = j.get("results") or []
+                        if isinstance(res, list):
+                            # only append dict results
+                            all_results.extend([r for r in res if isinstance(r, dict)])
+                        all_errors.extend(j.get("errors", []) or [])
                 except Exception as e:
                     all_errors.append(f"{u}: {e}")
 

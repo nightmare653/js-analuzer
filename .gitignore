@@ -1,0 +1,19 @@
+# Ignore cache and transient files
+cache/
+frontend/.streamlit/secrets.toml
+
+# Python
+__pycache__/
+*.pyc
+
+# Editor and OS
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Go build
+bin/
+*.exe
+
+# Streamlit runtime
+.streamlit/

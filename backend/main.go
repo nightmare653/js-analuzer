@@ -1,13 +1,17 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
-	"fmt"
 	"io"
+	"log"
 	"mime/multipart"
 	"net/http"
+	"os"
+	"os/signal"
 	"path/filepath"
 	"strings"
+	"syscall"
 	"time"
 
 	"jsanalyzer/analyzer"
@@ -41,7 +45,7 @@ func main() {
 	})
 
 	mux.HandleFunc("/checks", func(w http.ResponseWriter, r *http.Request) {
-		writeJSON(w, analyzer.Checklist())
+		writeJSON(w, http.StatusOK, analyzer.Checklist())
 	})
 
 	mux.HandleFunc("/analyze/one_url", handleAnalyzeOneURL)
@@ -49,14 +53,37 @@ func main() {
 	mux.HandleFunc("/analyze/upload", handleAnalyzeUpload)
 
 	addr := ":8080"
-	fmt.Printf("[+] JS Analyzer backend listening on %s\n", addr)
+	log.Printf("[+] JS Analyzer backend listening on %s", addr)
 	srv := &http.Server{
-		Addr:         addr,
-		Handler:      withCORS(withJSONContentType(mux)),
-		ReadTimeout:  30 * time.Second,
-		WriteTimeout: 300 * time.Second,
+		Addr:              addr,
+		Handler:           withCORS(withJSONContentType(mux)),
+		ReadTimeout:       30 * time.Second,
+		WriteTimeout:      300 * time.Second,
+		IdleTimeout:       2 * time.Minute,
+		ReadHeaderTimeout: 10 * time.Second,
+		MaxHeaderBytes:    1 << 20, // 1 MB
 	}
-	_ = srv.ListenAndServe()
+
+	// Start server in a goroutine and handle shutdown gracefully
+	go func() {
+		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+			log.Fatalf("Server error: %v", err)
+		}
+	}()
+
+	// Wait for SIGINT or SIGTERM
+	sigChan := make(chan os.Signal, 1)
+	signal.Notify(sigChan, syscall.SIGINT, syscall.SIGTERM)
+	<-sigChan
+
+	log.Println("[*] Shutdown signal received, gracefully stopping...")
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+
+	if err := srv.Shutdown(ctx); err != nil {
+		log.Fatalf("Shutdown error: %v", err)
+	}
+	log.Println("[+] Server stopped")
 }
 
 func handleAnalyzeOneURL(w http.ResponseWriter, r *http.Request) {
@@ -66,12 +93,12 @@ func handleAnalyzeOneURL(w http.ResponseWriter, r *http.Request) {
 	}
 	var req AnalyzeOneURLRequest
 	if err := json.NewDecoder(io.LimitReader(r.Body, 5<<20)).Decode(&req); err != nil {
-		http.Error(w, "invalid json", http.StatusBadRequest)
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid json"})
 		return
 	}
 	req.URL = strings.TrimSpace(req.URL)
 	if req.URL == "" {
-		http.Error(w, "missing url", http.StatusBadRequest)
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "missing url"})
 		return
 	}
 
@@ -83,7 +110,7 @@ func handleAnalyzeOneURL(w http.ResponseWriter, r *http.Request) {
 		cfg.AssetGraphMaxAssets = req.MaxAssets
 	}
 
-	reps, errs := analyzer.AnalyzeFromURLs([]string{req.URL}, cfg)
+	reps, errs := analyzer.AnalyzeFromURLs(r.Context(), []string{req.URL}, cfg)
 	resp := AnalyzeResponse{
 		StartedAt: time.Now(),
 		Checks:    analyzer.Checklist(),
@@ -92,7 +119,7 @@ func handleAnalyzeOneURL(w http.ResponseWriter, r *http.Request) {
 	for _, e := range errs {
 		resp.Errors = append(resp.Errors, e.Error())
 	}
-	writeJSON(w, resp)
+	writeJSON(w, http.StatusOK, resp)
 }
 
 func handleAnalyzeURLs(w http.ResponseWriter, r *http.Request) {
@@ -102,12 +129,12 @@ func handleAnalyzeURLs(w http.ResponseWriter, r *http.Request) {
 	}
 	var req AnalyzeURLsRequest
 	if err := json.NewDecoder(io.LimitReader(r.Body, 5<<20)).Decode(&req); err != nil {
-		http.Error(w, "invalid json", http.StatusBadRequest)
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid json"})
 		return
 	}
 	urls := normalizeURLs(req.URLs)
 	if len(urls) == 0 {
-		http.Error(w, "no urls provided", http.StatusBadRequest)
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "no urls provided"})
 		return
 	}
 
@@ -119,7 +146,7 @@ func handleAnalyzeURLs(w http.ResponseWriter, r *http.Request) {
 		cfg.AssetGraphMaxAssets = req.MaxAssets
 	}
 
-	reports, errs := analyzer.AnalyzeFromURLs(urls, cfg)
+	reports, errs := analyzer.AnalyzeFromURLs(r.Context(), urls, cfg)
 	resp := AnalyzeResponse{
 		StartedAt: time.Now(),
 		Checks:    analyzer.Checklist(),
@@ -128,7 +155,7 @@ func handleAnalyzeURLs(w http.ResponseWriter, r *http.Request) {
 	for _, e := range errs {
 		resp.Errors = append(resp.Errors, e.Error())
 	}
-	writeJSON(w, resp)
+	writeJSON(w, http.StatusOK, resp)
 }
 
 func handleAnalyzeUpload(w http.ResponseWriter, r *http.Request) {
@@ -138,12 +165,12 @@ func handleAnalyzeUpload(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := r.ParseMultipartForm(50 << 20); err != nil {
-		http.Error(w, "failed to parse multipart form", http.StatusBadRequest)
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "failed to parse multipart form"})
 		return
 	}
 	files := r.MultipartForm.File["files"]
 	if len(files) == 0 {
-		http.Error(w, "no files uploaded (field name: files)", http.StatusBadRequest)
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "no files uploaded (field name: files)"})
 		return
 	}
 
@@ -168,7 +195,7 @@ func handleAnalyzeUpload(w http.ResponseWriter, r *http.Request) {
 	for _, e := range errs {
 		resp.Errors = append(resp.Errors, e.Error())
 	}
-	writeJSON(w, resp)
+	writeJSON(w, http.StatusOK, resp)
 }
 
 func analyzeFileHeader(fh *multipart.FileHeader, cfg analyzer.Config) (analyzer.FileReport, error) {
@@ -217,11 +244,14 @@ func sanitizeName(s string) string {
 	return s
 }
 
-func writeJSON(w http.ResponseWriter, v any) {
-	w.WriteHeader(http.StatusOK)
+func writeJSON(w http.ResponseWriter, statusCode int, v any) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(statusCode)
 	enc := json.NewEncoder(w)
 	enc.SetIndent("", "  ")
-	_ = enc.Encode(v)
+	if err := enc.Encode(v); err != nil {
+		log.Printf("JSON encoding error: %v", err)
+	}
 }
 
 func withJSONContentType(next http.Handler) http.Handler {

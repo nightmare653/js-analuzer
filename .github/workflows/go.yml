@@ -1,0 +1,82 @@
+name: Go Backend Tests & Linters
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - "backend/**"
+      - ".github/workflows/go.yml"
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - "backend/**"
+      - ".github/workflows/go.yml"
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v4
+        with:
+          go-version: 1.21
+
+      - name: Run gofmt
+        run: |
+          if [ "$(gofmt -s -l backend/ | wc -l)" -gt 0 ]; then
+            echo "❌ Code is not formatted. Run: gofmt -w ./backend"
+            gofmt -s -d backend/
+            exit 1
+          fi
+          echo "✅ Code formatting OK"
+
+      - name: Run go vet
+        run: |
+          cd backend
+          go vet ./...
+
+      - name: golangci-lint
+        uses: golangci/golangci-lint-action@v3
+        with:
+          version: latest
+          working-directory: backend
+          args: --deadline=5m --enable-all --disable=gochecknoglobals,gochecknoinits
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v4
+        with:
+          go-version: 1.21
+
+      - name: Run tests
+        run: |
+          cd backend
+          go test ./... -v
+
+      - name: Run tests with race detector
+        run: |
+          cd backend
+          go test ./... -race
+
+  coverage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v4
+        with:
+          go-version: 1.21
+
+      - name: Generate coverage
+        run: |
+          cd backend
+          go test ./... -coverprofile=coverage.out
+
+      - name: Display coverage
+        run: |
+          cd backend
+          go tool cover -func=coverage.out | tail -1

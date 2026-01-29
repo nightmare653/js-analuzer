@@ -2,26 +2,31 @@ package analyzer
 
 import "regexp"
 
+// Pattern represents a regex-based security finding pattern.
+// It describes a secret, vulnerability, or suspicious code pattern to search for in JavaScript files.
 type Pattern struct {
-	Name        string
-	Category    string
-	Severity    Severity
-	Regex       *regexp.Regexp
-	Confidence  string
-	Impact      string
-	Verify      string
-	Remediation string
+	Name        string         // Human-readable name of the pattern (e.g., "AWS Access Key ID")
+	Category    string         // Category (e.g., "Secrets", "Vulnerable Code")
+	Severity    Severity       // Severity level (CRITICAL, HIGH, MEDIUM, LOW, INFO)
+	Regex       *regexp.Regexp // Compiled regex for pattern matching
+	Confidence  string         // Confidence level ("HIGH", "MEDIUM", "LOW")
+	Impact      string         // Business impact if vulnerability is exploited
+	Verify      string         // How to verify the finding
+	Remediation string         // How to fix the issue
 }
 
+// Sink represents a dangerous JavaScript sink or function that could be exploited.
 type Sink struct {
-	Name        string
-	Regex       *regexp.Regexp
-	Severity    Severity
-	Impact      string
-	Verify      string
-	Remediation string
+	Name        string         // Dangerous function name (e.g., "eval")
+	Regex       *regexp.Regexp // Compiled regex to find usages
+	Severity    Severity       // Severity level
+	Impact      string         // Impact of misuse
+	Verify      string         // Verification steps
+	Remediation string         // Remediation guidance
 }
 
+// buildPatterns constructs and returns all security patterns and sinks to be checked.
+// Patterns are organized by category: secrets, cloud services, vulnerable patterns, etc.
 func buildPatterns() ([]Pattern, []Sink) {
 	pats := []Pattern{
 		// Secrets/tokens
@@ -249,4 +254,14 @@ func buildPatterns() ([]Pattern, []Sink) {
 	}
 
 	return pats, sinks
+}
+
+// Patterns and Sinks are the exported pattern and sink definitions used for analysis.
+var (
+	Patterns []Pattern
+	Sinks    []Sink
+)
+
+func init() {
+	Patterns, Sinks = buildPatterns()
 }
